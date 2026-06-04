@@ -6,6 +6,9 @@
  *   - Expires: 24 hours
  *   - Domain:  top-level domain (e.g. .rococo-stroopwafel-66b320.netlify.app)
  *   - Path:    /mypath
+ *
+ * On load: writes a demo cookie named "lead_email" with a sample value.
+ * On button click: reads the cookie whose name the user typed → fires AIQUA.
  */
 
 (function (global) {
@@ -75,46 +78,59 @@
     console.log('[CookieLib] Fired AIQUA profile tag →', attributes);
   }
 
+  // ── On load: write the demo cookie ───────────────────────────────────────
+
+  function writeDemoCookie() {
+    // Write a cookie called "lead_email" with a sample value.
+    // The user can then type "lead_email" in the input to look it up.
+    CookieLib.set('lead_email', 'visitor@shopwave.com');
+  }
+
   // ── Form wiring ───────────────────────────────────────────────────────────
 
   function wireUpForm() {
     var btn = document.getElementById('cl-submit-btn');
     if (!btn) return; // no form on this page
 
-    var COOKIE_NAME = 'lead_email';
-
     btn.addEventListener('click', function () {
-      var emailInput = document.getElementById('cl-email-input');
-      var msg        = document.getElementById('cl-lead-msg');
-      var email      = (emailInput.value || '').trim();
+      var cookieNameInput = document.getElementById('cl-cookie-name-input');
+      var msg             = document.getElementById('cl-lead-msg');
+      var cookieName      = (cookieNameInput.value || '').trim();
 
-      if (!email) {
-        msg.style.color   = '#ff6b6b';
-        msg.textContent   = 'Please enter a valid email address.';
+      if (!cookieName) {
+        msg.style.color = '#ff6b6b';
+        msg.textContent = 'Please enter a cookie name.';
         return;
       }
 
-      // 1. Write cookie
-      CookieLib.set(COOKIE_NAME, email);
+      // 1. Read the cookie whose name the user typed
+      var cookieValue = CookieLib.get(cookieName);
 
-      // 2. Read cookie back
-      var cookieValue = CookieLib.get(COOKIE_NAME);
+      if (!cookieValue) {
+        msg.style.color = '#ff6b6b';
+        msg.textContent = 'No cookie found with name "' + cookieName + '".';
+        return;
+      }
 
-      // 3. Fire AIQUA profile tag
-      fireAiquaProfileTag({ cookie_value: cookieValue || email });
+      // 2. Fire AIQUA profile tag with that cookie's value
+      fireAiquaProfileTag({ cookie_value: cookieValue });
 
       msg.style.color = '#4ade80';
-      msg.textContent = '✓ Subscribed! Thank you, ' + email;
-      emailInput.value = '';
+      msg.textContent = '✓ Sent to AIQUA! Cookie "' + cookieName + '" = ' + cookieValue;
     });
   }
 
   // ── Init ──────────────────────────────────────────────────────────────────
 
+  function init() {
+    writeDemoCookie(); // always write the cookie when the library loads
+    wireUpForm();      // wire up button if the form exists on this page
+  }
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', wireUpForm);
+    document.addEventListener('DOMContentLoaded', init);
   } else {
-    wireUpForm();
+    init();
   }
 
   global.CookieLib = CookieLib;
