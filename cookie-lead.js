@@ -109,6 +109,11 @@
       // 3. Fire AIQUA profile tag with the cookie value
       fireAiquaProfileTag({ cookie_value: cookieValue });
 
+      // 4. Fire AIQUA event
+      if (typeof appier === 'function') {
+        appier('event', 'lead_collected', { email: email });
+      }
+
       msg.style.color = '#4ade80';
       msg.textContent = '✓ Subscribed! Thank you, ' + email;
       emailInput.value = '';
@@ -118,8 +123,7 @@
   // ── Init ──────────────────────────────────────────────────────────────────
 
   function init() {
-    writeDemoCookie(); // always write the cookie when the library loads
-    wireUpForm();      // wire up button if the form exists on this page
+    wireUpForm();
   }
 
   if (document.readyState === 'loading') {
