@@ -73,50 +73,45 @@
   // ── AIQUA ─────────────────────────────────────────────────────────────────
 
   function fireAiquaProfileTag(attributes) {
-    window._aiqua = window._aiqua || [];
-    window._aiqua.push(['track', 'profile', attributes]);
-    console.log('[CookieLib] Fired AIQUA profile tag →', attributes);
-  }
-
-  // ── On load: write the demo cookie ───────────────────────────────────────
-
-  function writeDemoCookie() {
-    // Write a cookie called "lead_email" with a sample value.
-    // The user can then type "lead_email" in the input to look it up.
-    CookieLib.set('lead_email', 'visitor@shopwave.com');
+    if (typeof appier === 'function') {
+      appier('identify', attributes);
+      console.log('[CookieLib] Fired AIQUA profile tag →', attributes);
+    } else {
+      console.warn('[CookieLib] appier() not found — is the AIQUA Web SDK loaded?');
+    }
   }
 
   // ── Form wiring ───────────────────────────────────────────────────────────
+
+  var COOKIE_NAME = 'email'; // fixed cookie name
 
   function wireUpForm() {
     var btn = document.getElementById('cl-submit-btn');
     if (!btn) return; // no form on this page
 
     btn.addEventListener('click', function () {
-      var cookieNameInput = document.getElementById('cl-cookie-name-input');
-      var msg             = document.getElementById('cl-lead-msg');
-      var cookieName      = (cookieNameInput.value || '').trim();
+      var emailInput = document.getElementById('cl-email-input');
+      var msg        = document.getElementById('cl-lead-msg');
+      var email      = (emailInput.value || '').trim();
 
-      if (!cookieName) {
+      if (!email) {
         msg.style.color = '#ff6b6b';
-        msg.textContent = 'Please enter a cookie name.';
+        msg.textContent = 'Please enter your email address.';
         return;
       }
 
-      // 1. Read the cookie whose name the user typed
-      var cookieValue = CookieLib.get(cookieName);
+      // 1. Write cookie: name = "email", value = what user typed
+      CookieLib.set(COOKIE_NAME, email);
 
-      if (!cookieValue) {
-        msg.style.color = '#ff6b6b';
-        msg.textContent = 'No cookie found with name "' + cookieName + '".';
-        return;
-      }
+      // 2. Read cookie back by the fixed name "email"
+      var cookieValue = CookieLib.get(COOKIE_NAME);
 
-      // 2. Fire AIQUA profile tag with that cookie's value
+      // 3. Fire AIQUA profile tag with the cookie value
       fireAiquaProfileTag({ cookie_value: cookieValue });
 
       msg.style.color = '#4ade80';
-      msg.textContent = '✓ Sent to AIQUA! Cookie "' + cookieName + '" = ' + cookieValue;
+      msg.textContent = '✓ Subscribed! Thank you, ' + email;
+      emailInput.value = '';
     });
   }
 
